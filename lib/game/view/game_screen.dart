@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'package:octuplex/game/core/board/board.dart';
 import 'package:octuplex/game/view/board/board_view.dart';
 import 'package:octuplex/game/view/board/flat_palette.dart';
