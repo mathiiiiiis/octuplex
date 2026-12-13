@@ -11,6 +11,11 @@ void main() {
     expect(catalog.toSet().length, catalog.length);
   });
 
+  test('groups the orientations of each shape', () {
+    expect(PieceCatalog.shapes, hasLength(13));
+    expect(PieceCatalog.shapes.expand((s) => s), catalog);
+  });
+
   test('every piece fits on the smallest planned board', () {
     for (final piece in catalog) {
       expect(piece.width, lessThanOrEqualTo(5), reason: '$piece');

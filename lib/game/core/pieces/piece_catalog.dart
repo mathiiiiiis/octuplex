@@ -1,11 +1,16 @@
 import 'package:octuplex/game/core/pieces/piece.dart';
 
 abstract final class PieceCatalog {
-  static final List<Piece> standard = List.unmodifiable({
-    for (final shape in _shapes) ..._orientations(Piece.fromRows(shape)),
-  });
+  static final List<List<Piece>> shapes = List.unmodifiable([
+    for (final rows in _shapeRows)
+      List<Piece>.unmodifiable(_orientations(Piece.fromRows(rows))),
+  ]);
 
-  static const _shapes = [
+  static final List<Piece> standard = List.unmodifiable(
+    shapes.expand((orientations) => orientations),
+  );
+
+  static const _shapeRows = [
     ['#'],
     ['##'],
     ['###'],
