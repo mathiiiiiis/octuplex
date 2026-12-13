@@ -1,0 +1,7 @@
+{
+  "@@locale": "en",
+  "appTitle": "Octuplex",
+  "@appTitle": {
+    "description": "App name. Never change it."
+  }
+}
