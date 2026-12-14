@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:octuplex/game/core/board/board.dart';
 import 'package:octuplex/game/core/board/position.dart';
+import 'package:octuplex/game/view/board/board_geometry.dart';
 import 'package:octuplex/game/view/board/flat_palette.dart';
 
 class BoardPainter extends CustomPainter {
@@ -9,34 +10,30 @@ class BoardPainter extends CustomPainter {
 
   final Board board;
 
-  static const _gapRatio = 0.1;
-  static const _cornerRatio = 0.2;
-
   @override
   void paint(Canvas canvas, Size size) {
-    final gap = size.shortestSide / board.size * _gapRatio;
-    final cell = (size.shortestSide - gap * (board.size + 1)) / board.size;
-    final radius = Radius.circular(cell * _cornerRatio);
+    final geometry = BoardGeometry(side: size.shortestSide, cells: board.size);
 
     canvas.drawRRect(
-      RRect.fromRectAndRadius(Offset.zero & size, radius * 2),
+      RRect.fromRectAndRadius(Offset.zero & size, geometry.cornerRadius * 2),
       Paint()..color = FlatPalette.board,
     );
 
     final paint = Paint();
     for (var row = 0; row < board.size; row++) {
       for (var col = 0; col < board.size; col++) {
-        final block = board.blockAt(Position(col, row));
+        final position = Position(col, row);
+        final block = board.blockAt(position);
         paint.color = block == null
             ? FlatPalette.emptyCell
             : FlatPalette.block(block.color);
-        final rect = Rect.fromLTWH(
-          gap + col * (cell + gap),
-          gap + row * (cell + gap),
-          cell,
-          cell,
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            geometry.cellRect(position),
+            geometry.cornerRadius,
+          ),
+          paint,
         );
-        canvas.drawRRect(RRect.fromRectAndRadius(rect, radius), paint);
       }
     }
   }

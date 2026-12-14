@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:octuplex/game/core/tray/tray_piece.dart';
-import 'package:octuplex/game/view/tray/tray_piece_painter.dart';
+import 'package:octuplex/game/view/tray/tray_slot.dart';
 
 class TrayView extends StatelessWidget {
   const TrayView({super.key, required this.tray, required this.direction});
@@ -20,7 +20,7 @@ class TrayView extends StatelessWidget {
               aspectRatio: 1,
               child: trayPiece == null
                   ? const SizedBox.shrink()
-                  : CustomPaint(painter: TrayPiecePainter(trayPiece)),
+                  : TraySlot(trayPiece: trayPiece),
             ),
           ),
       ],
