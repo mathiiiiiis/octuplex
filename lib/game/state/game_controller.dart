@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:octuplex/game/core/board/board.dart';
+import 'package:octuplex/game/core/board/position.dart';
+import 'package:octuplex/game/core/rules/placement.dart';
 import 'package:octuplex/game/core/tray/tray_generator.dart';
+import 'package:octuplex/game/core/tray/tray_piece.dart';
 import 'package:octuplex/game/state/game_state.dart';
 import 'package:octuplex/game/state/random_provider.dart';
 
@@ -18,5 +21,18 @@ class GameController extends Notifier<GameState> {
   GameState build() {
     _generator = TrayGenerator(random: ref.watch(randomProvider));
     return GameState(board: Board.empty(boardSize), tray: _generator.deal());
+  }
+
+  bool place(int slot, Position origin) {
+    final trayPiece = state.tray[slot];
+    if (trayPiece == null || !state.board.canPlace(trayPiece.piece, origin)) {
+      return false;
+    }
+    final tray = List<TrayPiece?>.of(state.tray)..[slot] = null;
+    state = GameState(
+      board: state.board.place(trayPiece, origin),
+      tray: tray.every((p) => p == null) ? _generator.deal() : tray,
+    );
+    return true;
   }
 }
