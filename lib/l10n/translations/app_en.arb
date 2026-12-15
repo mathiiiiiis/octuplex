@@ -8,10 +8,27 @@
   "comboLabel": "Combo ×{count}",
   "@comboLabel": {
     "description": "Shown under the score while a combo is active.",
-    "placeholder": {
+    "placeholders": {
       "count": {
         "type": "int"
       }
     }
+  },
+  "gameOverTitle": "Game over",
+  "@gameOverTitle": {
+    "description": "Title of the overlay shown on game over"
+  },
+  "gameOverScore": "{points, plural, =1{1 point} other{{points} points}}",
+  "@gameOverScore": {
+    "description": "Final score on the game over overlay",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "playAgain": "Play again",
+  "@playAgain": {
+    "description": "Button on the game over overlay that starts a new game"
   }
 }

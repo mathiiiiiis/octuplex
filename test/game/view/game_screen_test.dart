@@ -4,11 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:octuplex/game/core/board/board.dart';
+import 'package:octuplex/game/core/board/position.dart';
+import 'package:octuplex/game/core/rules/placement.dart';
 import 'package:octuplex/game/state/game_controller.dart';
 import 'package:octuplex/game/state/random_provider.dart';
 import 'package:octuplex/game/view/board/board_view.dart';
+import 'package:octuplex/game/view/game_over/game_over_overlay.dart';
 import 'package:octuplex/game/view/game_screen.dart';
 import 'package:octuplex/game/view/tray/draggable_tray_piece.dart';
+import 'package:octuplex/l10n/localizations.dart';
 
 void main() {
   Future<ProviderContainer> pumpGame(WidgetTester tester) async {
@@ -22,7 +26,14 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const MaterialApp(home: GameScreen()),
+        child: MaterialApp(
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const GameScreen(),
+        ),
       ),
     );
     return container;
@@ -58,5 +69,59 @@ void main() {
 
     expect(container.read(gameControllerProvider), same(before));
     expect(find.byType(DraggableTrayPiece), findsNWidgets(3));
+  });
+
+  group('game over', () {
+    void playUntilStuck(ProviderContainer container) {
+      final controller = container.read(gameControllerProvider.notifier);
+      while (!container.read(gameControllerProvider).isGameOver) {
+        final state = container.read(gameControllerProvider);
+        for (final (slot, trayPiece) in state.tray.indexed) {
+          if (trayPiece == null) continue;
+          final origin = [
+            for (var row = 0; row < 8; row++)
+              for (var col = 0; col < 8; col++) Position(col, row),
+          ].where((p) => state.board.canPlace(trayPiece.piece, p)).firstOrNull;
+          if (origin != null) {
+            controller.place(slot, origin);
+            break;
+          }
+        }
+      }
+    }
+
+    testWidgets('shows the overlay once the game is over', (tester) async {
+      final container = await pumpGame(tester);
+      expect(find.byType(GameOverOverlay), findsNothing);
+
+      playUntilStuck(container);
+      await tester.pump();
+
+      expect(find.byType(GameOverOverlay), findsOneWidget);
+    });
+
+    testWidgets('blocks dragging while the overlay is shown', (tester) async {
+      final container = await pumpGame(tester);
+      playUntilStuck(container);
+      await tester.pump();
+      final before = container.read(gameControllerProvider);
+
+      final board = tester.getRect(find.byType(BoardView));
+      await dragFirstPiece(tester, Offset(board.center.dx, board.bottom - 1));
+
+      expect(container.read(gameControllerProvider), same(before));
+    });
+
+    testWidgets('play again starts a fresh game', (tester) async {
+      final container = await pumpGame(tester);
+      playUntilStuck(container);
+      await tester.pump();
+
+      await tester.tap(find.byType(FilledButton));
+      await tester.pump();
+
+      expect(find.byType(GameOverOverlay), findsNothing);
+      expect(container.read(gameControllerProvider).board, Board.empty(8));
+    });
   });
 }
