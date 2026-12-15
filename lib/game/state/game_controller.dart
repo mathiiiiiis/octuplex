@@ -41,4 +41,6 @@ class GameController extends Notifier<GameState> {
     );
     return true;
   }
+
+  void restart() => ref.invalidateSelf();
 }

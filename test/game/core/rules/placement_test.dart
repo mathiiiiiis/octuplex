@@ -64,4 +64,38 @@ void main() {
       );
     });
   });
+
+  group('fitsAnywhere', () {
+    Board fullExcept(Set<Position> holes) => Board.empty(8).withBlocks({
+      for (var row = 0; row < 8; row++)
+        for (var col = 0; col < 8; col++)
+          if (!holes.contains(Position(col, row))) Position(col, row): filler,
+    });
+
+    test('any piece fits an empty board', () {
+      expect(empty.fitsAnywhere(Piece.fromRows(['#####'])), isTrue);
+      expect(empty.fitsAnywhere(Piece.fromRows(['###', '###', '###'])), isTrue);
+    });
+
+    test('finds a single matching hole', () {
+      final board = fullExcept({
+        const Position(6, 7),
+        const Position(7, 7),
+      }); //67 holy shit, fml
+      expect(board.fitsAnywhere(Piece.fromRows(['##'])), isTrue);
+    });
+
+    test('fails when no hole is big enough', () {
+      final board = fullExcept({
+        const Position(6, 7),
+        const Position(7, 7),
+      }); //67 holy shit, fml
+      expect(board.fitsAnywhere(bar3), isFalse);
+      expect(board.fitsAnywhere(Piece.fromRows(['#', '#'])), isFalse);
+    });
+
+    test('fails on a full board', () {
+      expect(fullExcept({}).fitsAnywhere(Piece.fromRows(['#'])), isFalse);
+    });
+  });
 }

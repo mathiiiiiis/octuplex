@@ -120,4 +120,47 @@ void main() {
       expect(tray.map((p) => p!.id).toSet().intersection(firstIds), isEmpty);
     });
   });
+
+  group('game over', () {
+    test('a new game is not over', () {
+      final state = containerWithSeed(1).read(gameControllerProvider);
+      expect(state.isGameOver, isFalse);
+    });
+
+    ProviderContainer playUntilStuck(int seed) {
+      final container = containerWithSeed(seed);
+      final controller = container.read(gameControllerProvider.notifier);
+      while (!container.read(gameControllerProvider).isGameOver) {
+        final tray = container.read(gameControllerProvider).tray;
+        final slot = tray.indexWhere(
+          (p) =>
+              p != null &&
+              container
+                  .read(gameControllerProvider)
+                  .board
+                  .fitsAnywhere(p.piece),
+        );
+        controller.place(slot, firstFit(container, slot));
+      }
+      return container;
+    }
+
+    test('ends once no tray piece first anywhere', () {
+      final state = playUntilStuck(1).read(gameControllerProvider);
+      for (final trayPiece in state.tray.nonNulls) {
+        expect(state.board.fitsAnywhere(trayPiece.piece), isFalse);
+      }
+    });
+
+    test('restart starts a fresh game', () {
+      final container = playUntilStuck(1);
+      container.read(gameControllerProvider.notifier).restart();
+
+      final state = container.read(gameControllerProvider);
+      expect(state.isGameOver, isFalse);
+      expect(state.board, Board.empty(8));
+      expect(state.score.points, 0);
+      expect(state.tray, everyElement(isNotNull));
+    });
+  });
 }

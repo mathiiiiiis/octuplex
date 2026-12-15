@@ -10,6 +10,15 @@ extension Placement on Board {
     return contains(target) && isEmptyAt(target);
   });
 
+  bool fitsAnywhere(Piece piece) {
+    for (var row = 0; row <= size - piece.height; row++) {
+      for (var col = 0; col <= size - piece.width; col++) {
+        if (canPlace(piece, Position(col, row))) return true;
+      }
+    }
+    return false;
+  }
+
   Board place(TrayPiece trayPiece, Position origin) {
     if (!canPlace(trayPiece.piece, origin)) {
       throw StateError('${trayPiece.piece} does not fit at $origin');
