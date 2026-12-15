@@ -5,6 +5,7 @@ import 'package:octuplex/game/state/game_controller.dart';
 import 'package:octuplex/game/view/board/board_geometry.dart';
 import 'package:octuplex/game/view/board/board_view.dart';
 import 'package:octuplex/game/view/board/flat_palette.dart';
+import 'package:octuplex/game/view/score/score_view.dart';
 import 'package:octuplex/game/view/tray/tray_view.dart';
 
 class GameScreen extends ConsumerStatefulWidget {
@@ -52,8 +53,19 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                   children: [
                     Expanded(
                       flex: 3,
-                      child: Center(
-                        child: BoardView(key: _boardKey, board: game.board),
+                      child: Column(
+                        spacing: 8,
+                        children: [
+                          ScoreView(score: game.score),
+                          Expanded(
+                            child: Center(
+                              child: BoardView(
+                                key: _boardKey,
+                                board: game.board,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     Expanded(

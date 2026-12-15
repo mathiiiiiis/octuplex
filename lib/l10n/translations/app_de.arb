@@ -3,5 +3,14 @@
   "appTitle": "Octuplex",
   "@appTitle": {
     "description": "App name. Never change it."
+  },
+  "comboLabel": "Combo ×{count}",
+  "@comboLabel": {
+    "description": "Shown under the score while a combo is active.",
+    "placeholder": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

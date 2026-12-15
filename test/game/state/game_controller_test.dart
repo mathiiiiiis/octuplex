@@ -64,6 +64,22 @@ void main() {
       expect(state.tray[2], isNotNull);
     });
 
+    test('scores the placed cells', () {
+      final container = containerWithSeed(1);
+      final cells = container
+          .read(gameControllerProvider)
+          .tray[1]!
+          .piece
+          .cells
+          .length;
+
+      container
+          .read(gameControllerProvider.notifier)
+          .place(1, const Position(0, 0));
+
+      expect(container.read(gameControllerProvider).score.points, cells);
+    });
+
     test('does nothing when the piece does not fit', () {
       final container = containerWithSeed(1);
       final before = container.read(gameControllerProvider);

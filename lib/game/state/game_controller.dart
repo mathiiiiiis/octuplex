@@ -30,9 +30,14 @@ class GameController extends Notifier<GameState> {
       return false;
     }
     final tray = List<TrayPiece?>.of(state.tray)..[slot] = null;
+    final cleared = state.board.place(trayPiece, origin).clearFullLines();
     state = GameState(
-      board: state.board.place(trayPiece, origin).clearFullLines().board,
+      board: cleared.board,
       tray: tray.every((p) => p == null) ? _generator.deal() : tray,
+      score: state.score.afterPlacement(
+        cellsPlaced: trayPiece.piece.cells.length,
+        linesCleared: cleared.lineCount,
+      ),
     );
     return true;
   }
