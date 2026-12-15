@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:octuplex/game/core/board/board.dart';
 import 'package:octuplex/game/core/board/position.dart';
+import 'package:octuplex/game/core/rules/line_clear.dart';
 import 'package:octuplex/game/core/rules/placement.dart';
 import 'package:octuplex/game/core/tray/tray_generator.dart';
 import 'package:octuplex/game/core/tray/tray_piece.dart';
@@ -30,7 +31,7 @@ class GameController extends Notifier<GameState> {
     }
     final tray = List<TrayPiece?>.of(state.tray)..[slot] = null;
     state = GameState(
-      board: state.board.place(trayPiece, origin),
+      board: state.board.place(trayPiece, origin).clearFullLines().board,
       tray: tray.every((p) => p == null) ? _generator.deal() : tray,
     );
     return true;
