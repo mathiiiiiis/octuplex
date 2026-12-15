@@ -22,6 +22,11 @@ final class BoardGeometry {
     cell,
   );
 
+  Position nearestCell(Offset topLeft) => Position(
+    ((topLeft.dx - gap) / step).round(),
+    ((topLeft.dy - gap) / step).round(),
+  );
+
   @override
   bool operator ==(Object other) =>
       other is BoardGeometry && other.side == side && other.cells == cells;

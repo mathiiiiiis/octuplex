@@ -31,4 +31,21 @@ void main() {
     expect(b.left - a.left, moreOrLessEquals(geometry.step));
     expect(b.top - a.top, moreOrLessEquals(geometry.step));
   });
+
+  test('nearestCell finds the cell a piece corner is closest to', () {
+    final cell = geometry.cellRect(const Position(3, 4));
+    expect(geometry.nearestCell(cell.topLeft), const Position(3, 4));
+    expect(
+      geometry.nearestCell(cell.topLeft + Offset(geometry.step * 0.4, 0)),
+      const Position(3, 4),
+    );
+    expect(
+      geometry.nearestCell(cell.topLeft + Offset(geometry.step * 0.6, 0)),
+      const Position(4, 4),
+    );
+  });
+
+  test('nearestCell can land outside the board', () {
+    expect(geometry.nearestCell(Offset(-geometry.step, 0)).col, -1);
+  });
 }
