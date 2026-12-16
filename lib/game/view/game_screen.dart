@@ -7,6 +7,7 @@ import 'package:octuplex/game/view/board/board_view.dart';
 import 'package:octuplex/game/view/game_over/game_over_overlay.dart';
 import 'package:octuplex/game/view/score/score_view.dart';
 import 'package:octuplex/game/view/tray/tray_view.dart';
+import 'package:octuplex/theme/sizing/spacing.dart';
 
 class GameScreen extends ConsumerStatefulWidget {
   const GameScreen({super.key});
@@ -44,19 +45,19 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             child: DragTarget<int>(
               onAcceptWithDetails: _drop,
               builder: (context, _, _) => Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(AppSpacing.medium),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     final landscape =
                         constraints.maxWidth > constraints.maxHeight;
                     return Flex(
                       direction: landscape ? Axis.horizontal : Axis.vertical,
-                      spacing: 16,
+                      spacing: AppSpacing.medium,
                       children: [
                         Expanded(
                           flex: 3,
                           child: Column(
-                            spacing: 8,
+                            spacing: AppSpacing.small,
                             children: [
                               ScoreView(score: game.score),
                               Expanded(
