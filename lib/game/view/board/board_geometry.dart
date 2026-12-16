@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:octuplex/game/core/board/position.dart';
+import 'package:octuplex/game/core/pieces/piece.dart';
 
 final class BoardGeometry {
   const BoardGeometry({required this.side, required this.cells});
@@ -21,6 +22,9 @@ final class BoardGeometry {
     cell,
     cell,
   );
+
+  Offset pieceBottomCenter(Piece piece) =>
+      Offset((piece.width * step - gap) / 2, piece.height * step - gap);
 
   Position nearestCell(Offset topLeft) => Position(
     ((topLeft.dx - gap) / step).round(),

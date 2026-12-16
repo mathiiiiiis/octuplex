@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:octuplex/game/core/board/position.dart';
+import 'package:octuplex/game/core/pieces/piece.dart';
 import 'package:octuplex/game/view/board/board_geometry.dart';
 
 void main() {
@@ -47,5 +48,12 @@ void main() {
 
   test('nearestCell can land outside the board', () {
     expect(geometry.nearestCell(Offset(-geometry.step, 0)).col, -1);
+  });
+
+  test('pieceBottomCenter sits under the middle of the piece', () {
+    final piece = Piece.fromRows(['##', '#.', '#.']);
+    final anchor = geometry.pieceBottomCenter(piece);
+    expect(anchor.dx, moreOrLessEquals((2 * geometry.step - geometry.gap) / 2));
+    expect(anchor.dy, moreOrLessEquals(3 * geometry.step - geometry.gap));
   });
 }

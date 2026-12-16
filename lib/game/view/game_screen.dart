@@ -9,6 +9,7 @@ import 'package:octuplex/game/view/layout/game_layout.dart';
 import 'package:octuplex/game/view/layout/side_by_side_game_layout.dart';
 import 'package:octuplex/game/view/layout/stacked_game_layout.dart';
 import 'package:octuplex/game/view/score/score_view.dart';
+import 'package:octuplex/game/view/tray/drag_lift.dart';
 import 'package:octuplex/game/view/tray/tray_view.dart';
 import 'package:octuplex/theme/sizing/spacing.dart';
 
@@ -31,10 +32,18 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   );
 
   void _drop(DragTargetDetails<int> details) {
-    final topLeft = _boardBox.globalToLocal(details.offset);
+    final geometry = _boardGeometry();
+    final piece = ref.read(gameControllerProvider).tray[details.data]!.piece;
+    final finger = details.offset + geometry.pieceBottomCenter(piece);
+    final lift = DragLift.at(
+      fingerY: finger.dy,
+      screenBottom: MediaQuery.sizeOf(context).height,
+      step: geometry.step,
+    );
+    final topLeft = _boardBox.globalToLocal(details.offset.translate(0, -lift));
     ref
         .read(gameControllerProvider.notifier)
-        .place(details.data, _boardGeometry().nearestCell(topLeft));
+        .place(details.data, geometry.nearestCell(topLeft));
   }
 
   @override
@@ -43,11 +52,11 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          SafeArea(
-            //finger is below the piece, so drops land anywhere
-            child: DragTarget<int>(
-              onAcceptWithDetails: _drop,
-              builder: (context, _, _) => Padding(
+          //finger is below the piece, so drops land anywhere
+          DragTarget<int>(
+            onAcceptWithDetails: _drop,
+            builder: (context, _, _) => SafeArea(
+              child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.medium),
                 child: LayoutBuilder(
                   builder: (context, constraints) {

@@ -94,6 +94,39 @@ void main() {
     expect(container.read(gameControllerProvider).tray.first, isNull);
   });
 
+  group('landscape with a bottom inset', () {
+    Future<void> expectLastRowReached(
+      WidgetTester tester,
+      double fingerY,
+    ) async {
+      tester.view.padding = const FakeViewPadding(bottom: 24);
+      final container = await pumpGame(tester, size: const Size(860, 385));
+      final board = tester.getRect(find.byType(BoardView));
+
+      await dragFirstPiece(tester, Offset(board.center.dx, fingerY));
+
+      final state = container.read(gameControllerProvider);
+      expect(state.tray.first, isNull);
+      expect(
+        [
+          for (var col = 0; col < 8; col++)
+            state.board.blockAt(Position(col, 7)),
+        ].nonNulls,
+        isNotEmpty,
+      );
+    }
+
+    testWidgets('a drop just below the board reaches the last row', (
+      tester,
+    ) async {
+      await expectLastRowReached(tester, 348);
+    });
+
+    testWidgets('a drop inset the inset still lands', (tester) async {
+      await expectLastRowReached(tester, 365);
+    });
+  });
+
   group('game over', () {
     void playUntilStuck(ProviderContainer container) {
       final controller = container.read(gameControllerProvider.notifier);
