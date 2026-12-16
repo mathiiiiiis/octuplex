@@ -20,6 +20,9 @@ final class OctuplexColors extends ThemeExtension<OctuplexColors> {
   final Color accent;
   final BlockPalette blocks;
 
+  static OctuplexColors of(BuildContext context) =>
+      Theme.of(context).extension<OctuplexColors>()!;
+
   @override
   OctuplexColors copyWith({
     Color? background,

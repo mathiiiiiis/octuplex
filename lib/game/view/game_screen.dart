@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:octuplex/game/state/game_controller.dart';
 import 'package:octuplex/game/view/board/board_geometry.dart';
 import 'package:octuplex/game/view/board/board_view.dart';
-import 'package:octuplex/game/view/board/flat_palette.dart';
 import 'package:octuplex/game/view/game_over/game_over_overlay.dart';
 import 'package:octuplex/game/view/score/score_view.dart';
 import 'package:octuplex/game/view/tray/tray_view.dart';
@@ -38,7 +37,6 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   Widget build(BuildContext context) {
     final game = ref.watch(gameControllerProvider);
     return Scaffold(
-      backgroundColor: FlatPalette.background,
       body: Stack(
         children: [
           SafeArea(

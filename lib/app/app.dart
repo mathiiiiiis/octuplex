@@ -13,6 +13,7 @@ class OctuplexApp extends ConsumerWidget {
     return MaterialApp.router(
       routerConfig: ref.watch(routerProvider),
       theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       localizationsDelegates: const [
         AppLocalizations.delegate,

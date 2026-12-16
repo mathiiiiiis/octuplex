@@ -13,6 +13,7 @@ import 'package:octuplex/game/view/game_over/game_over_overlay.dart';
 import 'package:octuplex/game/view/game_screen.dart';
 import 'package:octuplex/game/view/tray/draggable_tray_piece.dart';
 import 'package:octuplex/l10n/localizations.dart';
+import 'package:octuplex/theme/app_theme.dart';
 
 void main() {
   Future<ProviderContainer> pumpGame(WidgetTester tester) async {
@@ -27,6 +28,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
+          theme: AppTheme.light,
           localizationsDelegates: const [
             AppLocalizations.delegate,
             ...GlobalMaterialLocalizations.delegates,
