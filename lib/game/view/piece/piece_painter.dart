@@ -14,7 +14,7 @@ class PiecePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.translate(-geometry.gap, -geometry.gap);
+    canvas.translate(-geometry.margin, -geometry.margin);
     paintClayPiece(
       canvas,
       cells: trayPiece.piece.cells,

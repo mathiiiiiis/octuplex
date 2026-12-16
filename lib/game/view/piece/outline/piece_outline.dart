@@ -11,7 +11,7 @@ Path pieceOutline(Set<Position> cells, BoardGeometry geometry) {
   for (final loop in outlineLoops(cells)) {
     _addRoundedLoop(path, [
       for (final point in loop) _toOffset(point, geometry),
-    ], geometry.cornerRadius.x);
+    ], geometry.pieceCorner.x);
   }
   return path;
 }
@@ -20,7 +20,7 @@ Offset _toOffset(LatticePoint point, BoardGeometry geometry) =>
     Offset(_toPixel(point.x, geometry), _toPixel(point.y, geometry));
 
 double _toPixel(int line, BoardGeometry geometry) {
-  final edge = geometry.gap + line ~/ 2 * geometry.step;
+  final edge = geometry.margin + line ~/ 2 * geometry.step;
   return line.isEven ? edge : edge + geometry.cell;
 }
 

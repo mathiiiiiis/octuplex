@@ -8,17 +8,25 @@ final class BoardGeometry {
   final double side;
   final int cells;
 
-  static const _gapRatio = 0.1;
-  static const _cornerRatio = 0.2;
+  static const _gapInCells = 0.1;
+  static const _marginInGaps = 3;
+  static const _pieceCornerInCells = 0.3;
+  static const _cellCornerInCells = 0.27;
+  static const _boardCornerInCells = 0.67; //HAHAHAHAHAHAH kms
 
-  double get gap => side / cells * _gapRatio;
-  double get cell => (side - gap * (cells + 1)) / cells;
+  double get cell =>
+      side / (cells + _gapInCells * (cells - 1 + _marginInGaps * 2));
+  double get gap => cell * _gapInCells;
+  double get margin => gap * _marginInGaps;
   double get step => cell + gap;
-  Radius get cornerRadius => Radius.circular(cell * _cornerRatio);
+
+  Radius get pieceCorner => Radius.circular(cell * _pieceCornerInCells);
+  Radius get cellCorner => Radius.circular(cell * _cellCornerInCells);
+  Radius get boardCorner => Radius.circular(cell * _boardCornerInCells);
 
   Rect cellRect(Position position) => Rect.fromLTWH(
-    gap + position.col * step,
-    gap + position.row * step,
+    margin + position.col * step,
+    margin + position.row * step,
     cell,
     cell,
   );
@@ -27,8 +35,8 @@ final class BoardGeometry {
       Offset((piece.width * step - gap) / 2, piece.height * step - gap);
 
   Position nearestCell(Offset topLeft) => Position(
-    ((topLeft.dx - gap) / step).round(),
-    ((topLeft.dy - gap) / step).round(),
+    ((topLeft.dx - margin) / step).round(),
+    ((topLeft.dy - margin) / step).round(),
   );
 
   @override

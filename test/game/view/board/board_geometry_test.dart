@@ -6,24 +6,30 @@ import 'package:octuplex/game/view/board/board_geometry.dart';
 void main() {
   const geometry = BoardGeometry(side: 330, cells: 8);
 
-  test('cells and gaps add up to the full side', () {
+  test('cells, gaps and margins add up to the full side', () {
     expect(
-      geometry.cell * 8 + geometry.gap * 9,
+      geometry.cell * 8 + geometry.gap * 7 + geometry.margin * 2,
       moreOrLessEquals(geometry.side),
     );
   });
 
-  test('the first cell starts one gap in', () {
-    expect(
-      geometry.cellRect(const Position(0, 0)).topLeft,
-      Offset(geometry.gap, geometry.gap),
-    );
+  test('a 279 board has 30 cells, 3 gaps and a 9 margin', () {
+    const design = BoardGeometry(side: 279, cells: 8);
+    expect(design.cell, moreOrLessEquals(30));
+    expect(design.gap, moreOrLessEquals(3));
+    expect(design.margin, moreOrLessEquals(9));
   });
 
-  test('the last cell ends one gap before the edge', () {
+  test('the first cell starts one margin in', () {
+    final first = geometry.cellRect(const Position(0, 0));
+    expect(first.left, moreOrLessEquals(geometry.margin));
+    expect(first.top, moreOrLessEquals(geometry.margin));
+  });
+
+  test('the last cell ends one margin before the edge', () {
     final last = geometry.cellRect(const Position(7, 7));
-    expect(last.right, moreOrLessEquals(geometry.side - geometry.gap));
-    expect(last.bottom, moreOrLessEquals(geometry.side - geometry.gap));
+    expect(last.right, moreOrLessEquals(geometry.side - geometry.margin));
+    expect(last.bottom, moreOrLessEquals(geometry.side - geometry.margin));
   });
 
   test('neighbouring cells are one step apart', () {

@@ -123,7 +123,7 @@ void main() {
     });
 
     testWidgets('a drop inset the inset still lands', (tester) async {
-      await expectLastRowReached(tester, 365);
+      await expectLastRowReached(tester, 363);
     });
   });
 

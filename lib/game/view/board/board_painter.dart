@@ -18,7 +18,7 @@ class BoardPainter extends CustomPainter {
     final geometry = BoardGeometry(side: size.shortestSide, cells: board.size);
 
     canvas.drawRRect(
-      RRect.fromRectAndRadius(Offset.zero & size, geometry.cornerRadius * 2),
+      RRect.fromRectAndRadius(Offset.zero & size, geometry.boardCorner),
       Paint()..color = colors.board,
     );
 
@@ -32,7 +32,7 @@ class BoardPainter extends CustomPainter {
           canvas.drawRRect(
             RRect.fromRectAndRadius(
               geometry.cellRect(position),
-              geometry.cornerRadius,
+              geometry.cellCorner,
             ),
             emptyPaint,
           );

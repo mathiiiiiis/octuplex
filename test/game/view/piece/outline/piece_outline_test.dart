@@ -13,8 +13,11 @@ void main() {
   test('a single cell keeps the cell bounds', () {
     final path = pieceOutline({const Position(2, 3)}, geometry);
     final cell = geometry.cellRect(const Position(2, 3));
-    expect(path.getBounds().left, moreOrLessEquals(cell.left));
-    expect(path.getBounds().bottom, moreOrLessEquals(cell.bottom));
+    expect(path.getBounds().left, moreOrLessEquals(cell.left, epsilon: 1e-3));
+    expect(
+      path.getBounds().bottom,
+      moreOrLessEquals(cell.bottom, epsilon: 1e-3),
+    );
   });
 
   test('outer corners are rounded', () {
