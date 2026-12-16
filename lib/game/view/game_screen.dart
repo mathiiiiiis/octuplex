@@ -5,6 +5,9 @@ import 'package:octuplex/game/state/game_controller.dart';
 import 'package:octuplex/game/view/board/board_geometry.dart';
 import 'package:octuplex/game/view/board/board_view.dart';
 import 'package:octuplex/game/view/game_over/game_over_overlay.dart';
+import 'package:octuplex/game/view/layout/game_layout.dart';
+import 'package:octuplex/game/view/layout/side_by_side_game_layout.dart';
+import 'package:octuplex/game/view/layout/stacked_game_layout.dart';
 import 'package:octuplex/game/view/score/score_view.dart';
 import 'package:octuplex/game/view/tray/tray_view.dart';
 import 'package:octuplex/theme/sizing/spacing.dart';
@@ -48,41 +51,25 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                 padding: const EdgeInsets.all(AppSpacing.medium),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
-                    final landscape =
-                        constraints.maxWidth > constraints.maxHeight;
-                    return Flex(
-                      direction: landscape ? Axis.horizontal : Axis.vertical,
-                      spacing: AppSpacing.medium,
-                      children: [
-                        Expanded(
-                          flex: 3,
-                          child: Column(
-                            spacing: AppSpacing.small,
-                            children: [
-                              ScoreView(score: game.score),
-                              Expanded(
-                                child: Center(
-                                  child: BoardView(
-                                    key: _boardKey,
-                                    board: game.board,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Expanded(
-                          child: Center(
-                            child: TrayView(
-                              tray: game.tray,
-                              direction: landscape
-                                  ? Axis.vertical
-                                  : Axis.horizontal,
-                              boardGeometry: _boardGeometry,
-                            ),
-                          ),
-                        ),
-                      ],
+                    final size = constraints.biggest;
+                    final score = ScoreView(score: game.score);
+                    final board = BoardView(key: _boardKey, board: game.board);
+                    final tray = TrayView(
+                      tray: game.tray,
+                      boardGeometry: _boardGeometry,
+                    );
+                    if (GameLayout.isSideBySide(size)) {
+                      return SideBySideGameLayout(
+                        boardSide: GameLayout.sideBoardSide(size),
+                        score: score,
+                        board: board,
+                        tray: tray,
+                      );
+                    }
+                    return StackedGameLayout(
+                      score: score,
+                      board: board,
+                      tray: tray,
                     );
                   },
                 ),

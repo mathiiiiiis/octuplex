@@ -12,12 +12,16 @@ import 'package:octuplex/game/view/board/board_view.dart';
 import 'package:octuplex/game/view/game_over/game_over_overlay.dart';
 import 'package:octuplex/game/view/game_screen.dart';
 import 'package:octuplex/game/view/tray/draggable_tray_piece.dart';
+import 'package:octuplex/game/view/tray/tray_view.dart';
 import 'package:octuplex/l10n/localizations.dart';
 import 'package:octuplex/theme/app_theme.dart';
 
 void main() {
-  Future<ProviderContainer> pumpGame(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(390, 944);
+  Future<ProviderContainer> pumpGame(
+    WidgetTester tester, {
+    Size size = const Size(390, 944),
+  }) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final container = ProviderContainer(
@@ -71,6 +75,23 @@ void main() {
 
     expect(container.read(gameControllerProvider), same(before));
     expect(find.byType(DraggableTrayPiece), findsNWidgets(3));
+  });
+
+  testWidgets('landscape puts the board left of the tray', (tester) async {
+    await pumpGame(tester, size: const Size(860, 385));
+    final board = tester.getRect(find.byType(BoardView));
+    final tray = tester.getRect(find.byType(TrayView));
+
+    expect(board.right, lessThan(tray.left));
+  });
+
+  testWidgets('dropping a piece works in landscape', (tester) async {
+    final container = await pumpGame(tester, size: const Size(860, 385));
+    final board = tester.getRect(find.byType(BoardView));
+
+    await dragFirstPiece(tester, Offset(board.center.dx, board.bottom - 1));
+
+    expect(container.read(gameControllerProvider).tray.first, isNull);
   });
 
   group('game over', () {
