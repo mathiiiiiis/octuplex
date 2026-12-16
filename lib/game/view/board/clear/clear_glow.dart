@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:octuplex/game/core/board/position.dart';
 import 'package:octuplex/game/view/board/board_geometry.dart';
-import 'package:octuplex/game/view/piece/clay/canvas_shadows.dart';
+import 'package:octuplex/game/view/painting/canvas_shadows.dart';
 import 'package:octuplex/game/view/piece/outline/piece_outline.dart';
 
 const _glowSigma = 0.12;

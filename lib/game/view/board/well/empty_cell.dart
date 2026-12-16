@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:octuplex/game/view/piece/clay/canvas_shadows.dart';
+import 'package:octuplex/game/view/painting/canvas_shadows.dart';
 
 const _insetOffset = 0.05;
 const _insetSigma = 0.033;

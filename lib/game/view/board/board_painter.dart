@@ -8,7 +8,7 @@ import 'package:octuplex/game/core/rules/placement.dart';
 import 'package:octuplex/game/view/board/board_geometry.dart';
 import 'package:octuplex/game/view/board/board_ghost.dart';
 import 'package:octuplex/game/view/board/clear/clear_glow.dart';
-import 'package:octuplex/game/view/board/empty_cell.dart';
+import 'package:octuplex/game/view/board/well/empty_cell.dart';
 import 'package:octuplex/game/view/piece/clay/clay_piece.dart';
 import 'package:octuplex/game/view/piece/ghost/ghost_piece.dart';
 import 'package:octuplex/theme/colors/octuplex_colors.dart';
