@@ -4,14 +4,17 @@ import 'package:octuplex/game/core/board/block_color.dart';
 import 'package:octuplex/game/core/board/board.dart';
 import 'package:octuplex/game/core/board/position.dart';
 import 'package:octuplex/game/view/board/board_geometry.dart';
+import 'package:octuplex/game/view/board/board_ghost.dart';
 import 'package:octuplex/game/view/board/empty_cell.dart';
 import 'package:octuplex/game/view/piece/clay/clay_piece.dart';
+import 'package:octuplex/game/view/piece/ghost/ghost_piece.dart';
 import 'package:octuplex/theme/colors/octuplex_colors.dart';
 
 class BoardPainter extends CustomPainter {
-  BoardPainter(this.board, this.colors);
+  BoardPainter(this.board, this.ghost, this.colors);
 
   final Board board;
+  final BoardGhost? ghost;
   final OctuplexColors colors;
 
   @override
@@ -52,9 +55,20 @@ class BoardPainter extends CustomPainter {
         tones: colors.blocks[color],
       );
     }
+
+    if (ghost case (:final trayPiece, :final origin)) {
+      paintGhostPiece(
+        canvas,
+        cells: {for (final cell in trayPiece.piece.cells) origin + cell},
+        geometry: geometry,
+        tones: colors.blocks[trayPiece.color],
+      );
+    }
   }
 
   @override
   bool shouldRepaint(BoardPainter oldDelegate) =>
-      oldDelegate.board != board || oldDelegate.colors != colors;
+      oldDelegate.board != board ||
+      oldDelegate.ghost != ghost ||
+      oldDelegate.colors != colors;
 }

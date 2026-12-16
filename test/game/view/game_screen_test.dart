@@ -8,6 +8,7 @@ import 'package:octuplex/game/core/board/position.dart';
 import 'package:octuplex/game/core/rules/placement.dart';
 import 'package:octuplex/game/state/game_controller.dart';
 import 'package:octuplex/game/state/random_provider.dart';
+import 'package:octuplex/game/view/board/board_ghost.dart';
 import 'package:octuplex/game/view/board/board_view.dart';
 import 'package:octuplex/game/view/game_over/game_over_overlay.dart';
 import 'package:octuplex/game/view/game_screen.dart';
@@ -75,6 +76,48 @@ void main() {
 
     expect(container.read(gameControllerProvider), same(before));
     expect(find.byType(DraggableTrayPiece), findsNWidgets(3));
+  });
+
+  group('ghost', () {
+    Future<TestGesture> hoverFirstPiece(WidgetTester tester, Offset to) async {
+      final from = tester.getCenter(find.byType(DraggableTrayPiece).first);
+      final gesture = await tester.startGesture(from);
+      await gesture.moveBy(const Offset(0, -20));
+      await tester.pump();
+      await gesture.moveTo(to);
+      await tester.pump();
+      return gesture;
+    }
+
+    BoardGhost? ghostOf(WidgetTester tester) =>
+        tester.widget<BoardView>(find.byType(BoardView)).ghost;
+
+    testWidgets('shows where the piece will land', (tester) async {
+      final container = await pumpGame(tester);
+      final board = tester.getRect(find.byType(BoardView));
+
+      final gesture = await hoverFirstPiece(
+        tester,
+        Offset(board.center.dx, board.bottom - 1),
+      );
+      final ghost = ghostOf(tester)!;
+      await gesture.up();
+      await tester.pump();
+
+      final placed = container.read(gameControllerProvider).board;
+      for (final cell in ghost.trayPiece.piece.cells) {
+        expect(placed.blockAt(ghost.origin + cell), isNotNull);
+      }
+      expect(ghostOf(tester), isNull);
+    });
+
+    testWidgets('stays hidden off the board', (tester) async {
+      await pumpGame(tester);
+
+      final gesture = await hoverFirstPiece(tester, const Offset(5, 5));
+      expect(ghostOf(tester), isNull);
+      await gesture.up();
+    });
   });
 
   testWidgets('landscape puts the board left of the tray', (tester) async {

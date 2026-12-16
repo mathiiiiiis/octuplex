@@ -1,8 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:octuplex/game/core/board/position.dart';
+import 'package:octuplex/game/core/rules/placement.dart';
 
 import 'package:octuplex/game/state/game_controller.dart';
+import 'package:octuplex/game/state/game_state.dart';
 import 'package:octuplex/game/view/board/board_geometry.dart';
+import 'package:octuplex/game/view/board/board_ghost.dart';
 import 'package:octuplex/game/view/board/board_view.dart';
 import 'package:octuplex/game/view/game_over/game_over_overlay.dart';
 import 'package:octuplex/game/view/layout/game_layout.dart';
@@ -31,7 +35,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     cells: ref.read(gameControllerProvider).board.size,
   );
 
-  void _drop(DragTargetDetails<int> details) {
+  ({int slot, Position origin})? _hover;
+
+  Position _snapCell(DragTargetDetails<int> details) {
     final geometry = _boardGeometry();
     final piece = ref.read(gameControllerProvider).tray[details.data]!.piece;
     final finger = details.offset + geometry.pieceBottomCenter(piece);
@@ -41,9 +47,32 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       step: geometry.step,
     );
     final topLeft = _boardBox.globalToLocal(details.offset.translate(0, -lift));
+    return geometry.nearestCell(topLeft);
+  }
+
+  void _move(DragTargetDetails<int> details) {
+    final hover = (slot: details.data, origin: _snapCell(details));
+    if (hover != _hover) setState(() => _hover = hover);
+  }
+
+  void _clearHover() {
+    if (_hover != null) setState(() => _hover = null);
+  }
+
+  void _drop(DragTargetDetails<int> details) {
+    _clearHover();
     ref
         .read(gameControllerProvider.notifier)
-        .place(details.data, geometry.nearestCell(topLeft));
+        .place(details.data, _snapCell(details));
+  }
+
+  BoardGhost? _ghost(GameState game) {
+    final hover = _hover;
+    if (hover == null) return null;
+    final trayPiece = game.tray[hover.slot];
+    if (trayPiece == null) return null;
+    if (!game.board.canPlace(trayPiece.piece, hover.origin)) return null;
+    return (trayPiece: trayPiece, origin: hover.origin);
   }
 
   @override
@@ -54,6 +83,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         children: [
           //finger is below the piece, so drops land anywhere
           DragTarget<int>(
+            onMove: _move,
+            onLeave: (_) => _clearHover(),
             onAcceptWithDetails: _drop,
             builder: (context, _, _) => SafeArea(
               child: Padding(
@@ -62,7 +93,11 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                   builder: (context, constraints) {
                     final size = constraints.biggest;
                     final score = ScoreView(score: game.score);
-                    final board = BoardView(key: _boardKey, board: game.board);
+                    final board = BoardView(
+                      key: _boardKey,
+                      board: game.board,
+                      ghost: _ghost(game),
+                    );
                     final tray = TrayView(
                       tray: game.tray,
                       boardGeometry: _boardGeometry,
