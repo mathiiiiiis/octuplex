@@ -4,6 +4,7 @@ import 'package:octuplex/game/core/board/block_color.dart';
 import 'package:octuplex/game/core/board/board.dart';
 import 'package:octuplex/game/core/board/position.dart';
 import 'package:octuplex/game/view/board/board_geometry.dart';
+import 'package:octuplex/game/view/board/empty_cell.dart';
 import 'package:octuplex/game/view/piece/clay/clay_piece.dart';
 import 'package:octuplex/theme/colors/octuplex_colors.dart';
 
@@ -22,19 +23,17 @@ class BoardPainter extends CustomPainter {
       Paint()..color = colors.board,
     );
 
-    final emptyPaint = Paint()..color = colors.cell;
     final pieces = <int, ({BlockColor color, Set<Position> cells})>{};
     for (var row = 0; row < board.size; row++) {
       for (var col = 0; col < board.size; col++) {
         final position = Position(col, row);
         final block = board.blockAt(position);
         if (block == null) {
-          canvas.drawRRect(
-            RRect.fromRectAndRadius(
-              geometry.cellRect(position),
-              geometry.cellCorner,
-            ),
-            emptyPaint,
+          paintEmptyCell(
+            canvas,
+            rect: geometry.cellRect(position),
+            corner: geometry.cellCorner,
+            color: colors.cell,
           );
           continue;
         }
