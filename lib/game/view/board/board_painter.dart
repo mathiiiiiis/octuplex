@@ -4,7 +4,7 @@ import 'package:octuplex/game/core/board/block_color.dart';
 import 'package:octuplex/game/core/board/board.dart';
 import 'package:octuplex/game/core/board/position.dart';
 import 'package:octuplex/game/view/board/board_geometry.dart';
-import 'package:octuplex/game/view/piece/outline/piece_outline.dart';
+import 'package:octuplex/game/view/piece/clay/clay_piece.dart';
 import 'package:octuplex/theme/colors/octuplex_colors.dart';
 
 class BoardPainter extends CustomPainter {
@@ -46,9 +46,11 @@ class BoardPainter extends CustomPainter {
     }
 
     for (final (:color, :cells) in pieces.values) {
-      canvas.drawPath(
-        pieceOutline(cells, geometry),
-        Paint()..color = colors.blocks[color].base,
+      paintClayPiece(
+        canvas,
+        cells: cells,
+        geometry: geometry,
+        tones: colors.blocks[color],
       );
     }
   }
