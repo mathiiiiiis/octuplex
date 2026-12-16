@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:octuplex/game/core/tray/tray_piece.dart';
 import 'package:octuplex/game/view/board/board_geometry.dart';
+import 'package:octuplex/game/view/piece/outline/piece_outline.dart';
 import 'package:octuplex/theme/colors/octuplex_colors.dart';
 
 class PiecePainter extends CustomPainter {
@@ -13,17 +14,13 @@ class PiecePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = colors.blocks[trayPiece.color].base;
-    final origin = Offset(-geometry.gap, -geometry.gap);
-    for (final position in trayPiece.piece.cells) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          geometry.cellRect(position).shift(origin),
-          geometry.cornerRadius,
-        ),
-        paint,
-      );
-    }
+    canvas.drawPath(
+      pieceOutline(
+        trayPiece.piece.cells,
+        geometry,
+      ).shift(Offset(-geometry.gap, -geometry.gap)),
+      Paint()..color = colors.blocks[trayPiece.color].base,
+    );
   }
 
   @override
