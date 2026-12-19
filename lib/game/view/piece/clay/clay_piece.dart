@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:octuplex/game/core/board/position.dart';
 import 'package:octuplex/game/view/board/board_geometry.dart';
 import 'package:octuplex/game/view/painting/canvas_shadows.dart';
+import 'package:octuplex/game/view/piece/clay/piece_parts.dart';
 import 'package:octuplex/game/view/piece/outline/piece_outline.dart';
 import 'package:octuplex/theme/colors/block_tones.dart';
 
@@ -49,14 +50,17 @@ void paintClayPiece(
     _highlightColor,
   );
 
-  final sheenCell = geometry.cellRect(_topLeftCell(cells));
-  canvas.drawOval(
-    (sheenCell.topLeft + _sheenInset * cell) &
-        Size(_sheenSize.width * cell, _sheenSize.height * cell),
-    Paint()
-      ..color = _sheenColor
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, _sheenSigma * cell),
-  );
+  final sheenPaint = Paint()
+    ..color = _sheenColor
+    ..maskFilter = MaskFilter.blur(BlurStyle.normal, _sheenSigma * cell);
+  for (final part in pieceParts(cells)) {
+    final sheenCell = geometry.cellRect(_topLeftCell(part));
+    canvas.drawOval(
+      (sheenCell.topLeft + _sheenInset * cell) &
+          Size(_sheenSize.width * cell, _sheenSize.height * cell),
+      sheenPaint,
+    );
+  }
 }
 
 Position _topLeftCell(Set<Position> cells) => cells.reduce(
