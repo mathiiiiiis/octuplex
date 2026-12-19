@@ -34,7 +34,7 @@ class BoardPainter extends CustomPainter {
         ? const <Position>{}
         : board.place(ghost.trayPiece, ghost.origin).clearFullLines().cells;
 
-    final pieces = <(int, BlockColor), Set<Position>>{};
+    final pieces = <int, ({BlockColor color, Set<Position> cells})>{};
     for (var row = 0; row < board.size; row++) {
       for (var col = 0; col < board.size; col++) {
         final position = Position(col, row);
@@ -48,10 +48,11 @@ class BoardPainter extends CustomPainter {
           );
           continue;
         }
-        final color = clearing.contains(position)
-            ? ghost!.trayPiece.color
-            : block.color;
-        pieces.putIfAbsent((block.pieceId, color), () => {}).add(position);
+        if (clearing.contains(position)) continue;
+        pieces
+            .putIfAbsent(block.pieceId, () => (color: block.color, cells: {}))
+            .cells
+            .add(position);
       }
     }
 
@@ -64,7 +65,7 @@ class BoardPainter extends CustomPainter {
       );
     }
 
-    for (final MapEntry(key: (_, color), value: cells) in pieces.entries) {
+    for (final (:color, :cells) in pieces.values) {
       paintClayPiece(
         canvas,
         cells: cells,
@@ -74,11 +75,24 @@ class BoardPainter extends CustomPainter {
     }
 
     if (ghost case (:final trayPiece, :final origin)) {
+      final tones = colors.blocks[trayPiece.color];
+      final clearingBlocks = {
+        for (final cell in clearing)
+          if (!board.isEmptyAt(cell)) cell,
+      };
+      if (clearingBlocks.isNotEmpty) {
+        paintClayPiece(
+          canvas,
+          cells: clearingBlocks,
+          geometry: geometry,
+          tones: tones,
+        );
+      }
       paintGhostPiece(
         canvas,
         cells: {for (final cell in trayPiece.piece.cells) origin + cell},
         geometry: geometry,
-        tones: colors.blocks[trayPiece.color],
+        tones: tones,
       );
     }
   }
